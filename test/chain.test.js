@@ -21,7 +21,7 @@ test("wallet network parameters contain RPC and explorer candidates", () => {
   const params=getAddElysiumChainParams();
   assert.equal(params.chainId,"0x1863d");
   assert.ok(params.rpcUrls.length>0);
-  assert.equal(params.blockExplorerUrls[0],"https://explorer.elysiumchain.tech");
+  assert.equal(params.blockExplorerUrls[0],"https://elysium.kinetiq.xyz/explorer");
 });
 
 import { formatHypeBalance } from "../src/wallet.js";

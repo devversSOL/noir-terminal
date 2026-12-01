@@ -1,21 +1,165 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d14">
-<meta name="description" content="NOIR — Private execution and market intelligence on Elysium.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d14">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="NOIR — a privacy-focused trading terminal for Kinetiq Elysium. Token discovery, live market data, and transparent execution.">
 <title>NOIR — Trade beyond the obvious</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
 </head>
-<body><div class="shell">
-<header class="topbar"><a class="brand" href="/"><span class="brand-mark">N</span>NOIR</a><nav><a class="active" href="#terminal">Terminal</a><a href="#markets">Markets</a><a href="#activity">Activity</a></nav><div class="actions"><span class="network"><i></i> ELYSIUM</span><button id="connect">Connect wallet ↗</button></div></header>
-<main id="terminal">
-<section class="hero"><div><div class="eyebrow">PRIVATE EXECUTION / MARKET INTELLIGENCE</div><h1>Trade beyond<br>the <em>obvious.</em></h1><p>A focused trading environment for Elysium.<br>Built for clarity, control, and deliberate execution.</p></div><div class="net-status"><small>NETWORK STATUS</small><strong id="network-status">NOT CONNECTED</strong><span>Chain ID 99901 · EVM</span></div></section>
-<section class="workspace"><aside class="rail"><small>WORKSPACE</small><a class="selected" href="#overview">◈ &nbsp; Overview</a><a href="#markets">⌁ &nbsp; Markets</a><a href="#orders">≋ &nbsp; Orders</a><a href="#portfolio">▤ &nbsp; Portfolio</a><div class="rail-foot">● &nbsp; FOUNDATION BUILD</div></aside>
-<div class="panel" id="overview"><div class="panel-head"><div><small>01 / OVERVIEW</small><h2>Command center</h2></div><span class="tag">FOUNDATION BUILD</span></div>
-<div class="metrics"><article><small>CONNECTED WALLET</small><strong id="wallet-address">—</strong><span id="wallet-provider">No wallet connected</span></article><article><small>NETWORK</small><strong>Elysium</strong><span>Chain ID 99901</span></article><article><small>NATIVE BALANCE</small><strong id="native-balance">—</strong><span>HYPE available on Elysium</span></article></div>
-<div class="columns"><article class="card" id="markets"><div class="card-head"><div><small>02 / MARKETS</small><h3>Market intelligence</h3></div><span class="tag">DATA PENDING</span></div><div class="empty"><b>⌁</b><strong>Market feeds are not connected</strong><p>Verified Elysium market data will be integrated before prices or token metrics are displayed.</p></div></article>
-<article class="card" id="orders"><div class="card-head"><div><small>03 / EXECUTION</small><h3>Order terminal</h3></div><span class="tag">DISABLED</span></div><div class="order-fields"><small>ASSET / CONTRACT</small><div>Contract address will appear here</div><small>ORDER SIZE</small><div>— HYPE</div><button disabled>Execution unavailable</button><p>Trading stays disabled until a compatible router, quote source, and transaction simulation path are verified.</p></div></article></div>
-<div class="notice"><b>◆</b><p><strong>Foundation mode.</strong> Wallet connectivity is being established. No swaps, orders, or privacy routes are active yet.</p></div></div></section></main>
-<footer><span>NOIR © 2026</span><span>TRADE BEYOND THE OBVIOUS.</span><span>ELYSIUM / EVM</span></footer></div><div id="toast" role="status" aria-live="polite"></div><script type="module" src="/src/app.js"></script></body></html>
+<body>
+<a class="skip-link" href="#market">Skip to market</a>
+
+<header class="topbar">
+  <a class="brand" href="/" aria-label="NOIR home">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x=".75" y=".75" width="30.5" height="30.5" rx="7" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"/><path d="M8 7h3.5L21 19.5V12h3.5v13H21L11.5 12.5V25H8zM21 7h3.5v3H21z" fill="currentColor"/></svg>
+    <span class="wordmark">NOIR</span>
+  </a>
+
+  <label class="search">
+    <span class="sr-only">Search tokens</span>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search symbol, name, or paste a contract">
+    <kbd aria-hidden="true">/</kbd>
+  </label>
+
+  <div class="topbar-actions">
+    <div class="net-pill" id="net-pill" data-state="pending" title="Elysium RPC status">
+      <span class="dot" aria-hidden="true"></span>
+      <span>Elysium</span>
+      <span class="mono" id="net-block">—</span>
+    </div>
+    <button class="btn-wallet" id="connect" type="button">Connect wallet</button>
+  </div>
+</header>
+
+<main class="terminal">
+  <aside class="pane discovery" aria-labelledby="discover-title">
+    <div class="pane-head">
+      <h2 id="discover-title">Discover</h2>
+      <span class="mono muted" id="list-count">—</span>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Discovery view">
+      <button role="tab" type="button" data-view="active" aria-selected="true">Active</button>
+      <button role="tab" type="button" data-view="new" aria-selected="false">New</button>
+      <button role="tab" type="button" data-view="graduated" aria-selected="false">Graduated</button>
+    </div>
+    <ol class="token-list" id="token-list" aria-live="polite" aria-busy="true"></ol>
+    <p class="pane-foot">Source: PerpMe launchpad API. One discovery source, not the full Elysium market.</p>
+  </aside>
+
+  <section class="pane market" id="market" aria-label="Market" tabindex="-1">
+    <header class="token-head" id="token-head"></header>
+    <dl class="token-stats" id="token-stats"></dl>
+
+    <div class="chart-panel">
+      <div class="chart-bar">
+        <div class="segmented" role="group" aria-label="Candle interval" id="intervals">
+          <button type="button" data-interval="1m">1m</button>
+          <button type="button" data-interval="5m">5m</button>
+          <button type="button" data-interval="15m" aria-pressed="true">15m</button>
+          <button type="button" data-interval="1h">1h</button>
+          <button type="button" data-interval="4h">4h</button>
+          <button type="button" data-interval="1d">1D</button>
+        </div>
+        <p class="chart-readout mono" id="chart-readout" aria-live="off"></p>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart" role="img" aria-label="Price chart"></canvas>
+        <p class="chart-empty" id="chart-empty" hidden></p>
+      </div>
+    </div>
+
+    <div class="activity">
+      <div class="tabs tabs-line" role="tablist" aria-label="Token activity">
+        <button role="tab" type="button" data-activity="trades" aria-selected="true">Trades</button>
+        <button role="tab" type="button" data-activity="holders" aria-selected="false">Holders</button>
+        <button role="tab" type="button" data-activity="contract" aria-selected="false">Contract &amp; safety</button>
+      </div>
+      <div class="activity-body" id="activity-body" role="tabpanel"></div>
+    </div>
+  </section>
+
+  <aside class="pane execution" aria-label="Execution">
+    <section class="ticket" aria-labelledby="ticket-title">
+      <div class="pane-head">
+        <h2 id="ticket-title">Order ticket</h2>
+        <span class="badge">Preview only</span>
+      </div>
+
+      <div class="side-toggle" role="group" aria-label="Order side">
+        <button type="button" data-side="buy" aria-pressed="true">Buy</button>
+        <button type="button" data-side="sell" aria-pressed="false">Sell</button>
+      </div>
+
+      <label class="field-label" for="amount">Amount</label>
+      <div class="amount-field">
+        <input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.00">
+        <span class="mono" id="amount-unit">HYPE</span>
+      </div>
+      <div class="presets" id="presets"></div>
+
+      <div class="slippage">
+        <span class="field-label" id="slippage-label">Max slippage</span>
+        <div class="segmented" role="group" aria-labelledby="slippage-label" id="slippage">
+          <button type="button" data-slippage="0.5">0.5%</button>
+          <button type="button" data-slippage="1" aria-pressed="true">1%</button>
+          <button type="button" data-slippage="3">3%</button>
+          <button type="button" data-slippage="5">5%</button>
+        </div>
+      </div>
+
+      <dl class="preview" id="preview"></dl>
+
+      <button class="btn-execute" type="button" disabled aria-describedby="gates">Execution locked</button>
+      <ul class="gates" id="gates" aria-label="Execution requirements"></ul>
+    </section>
+
+    <section class="exposure" aria-labelledby="exposure-title">
+      <p class="eyebrow">Exposure report</p>
+      <h2 class="serif" id="exposure-title">Execution without unnecessary exposure.</h2>
+      <p class="exposure-intro">What a trade from NOIR reveals today. Current mode: <strong>standard public transaction.</strong></p>
+      <ul class="exposure-list">
+        <li><span>Wallet address</span><b data-level="public">Public on-chain</b></li>
+        <li><span>Token, side &amp; amounts</span><b data-level="public">Public on-chain</b></li>
+        <li><span>Timing &amp; gas paid</span><b data-level="public">Public on-chain</b></li>
+        <li><span>IP address</span><b data-level="partial">Seen by RPC &amp; data API</b></li>
+        <li><span>Keys &amp; seed phrase</span><b data-level="private">Never requested</b></li>
+        <li><span>Account, email, tracking</span><b data-level="private">Not collected</b></li>
+      </ul>
+      <p class="exposure-note">Stealth receiving (ERC-5564) is under assessment. NOIR will not label an action private until the implementation guarantees it.</p>
+    </section>
+
+    <section class="wallet-card" aria-labelledby="wallet-title">
+      <div class="pane-head">
+        <h2 id="wallet-title">Wallet</h2>
+        <span class="mono muted" id="wallet-provider">Not connected</span>
+      </div>
+      <dl class="wallet-rows">
+        <div><dt>Address</dt><dd class="mono" id="wallet-address">—</dd></div>
+        <div><dt>HYPE</dt><dd class="mono" id="wallet-native">—</dd></div>
+        <div><dt id="wallet-token-label">Token</dt><dd class="mono" id="wallet-token">—</dd></div>
+      </dl>
+      <p class="wallet-note">Non-custodial. NOIR reads balances through your wallet and the public Elysium RPC.</p>
+    </section>
+  </aside>
+</main>
+
+<footer class="statusbar mono">
+  <span class="status-item"><span class="dot" id="status-dot" aria-hidden="true"></span><span id="status-chain">Elysium · 99901</span></span>
+  <span class="status-item">Block <b id="status-block">—</b></span>
+  <span class="status-item">Gas <b id="status-gas">—</b></span>
+  <span class="status-item">RPC <b id="status-latency">—</b></span>
+  <span class="status-item">Market data <b id="status-updated">—</b></span>
+  <span class="status-tagline">Trade beyond the obvious.</span>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/src/app.js"></script>
+</body>
+</html>

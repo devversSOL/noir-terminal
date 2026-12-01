@@ -1,9 +1,10 @@
-import { detectWallets, connectWallet, watchWallet } from "./wallet.js";
+import { detectWallets, connectWallet, watchWallet, getNativeBalance, formatHypeBalance } from "./wallet.js";
 
 const connectButton = document.querySelector("#connect");
 const networkStatus = document.querySelector("#network-status");
 const walletAddress = document.querySelector("#wallet-address");
 const walletProvider = document.querySelector("#wallet-provider");
+const nativeBalance = document.querySelector("#native-balance");
 const toast = document.querySelector("#toast");
 let activeConnection;
 let unwatch = () => {};
@@ -15,12 +16,20 @@ function notify(message) {
   notify.timer = setTimeout(() => toast.classList.remove("show"), 3800);
 }
 function shortAddress(address) { return address ? address.slice(0, 6) + "…" + address.slice(-4) : "—"; }
+async function refreshBalance(connection) {
+  try {
+    const balance = await getNativeBalance(connection.provider, connection.address);
+    if (activeConnection?.address === connection.address) nativeBalance.textContent = formatHypeBalance(balance) + " HYPE";
+  } catch { nativeBalance.textContent = "Unavailable"; }
+}
 function render(connection) {
   activeConnection = connection;
   walletAddress.textContent = shortAddress(connection.address);
   walletProvider.textContent = connection.walletName + " · connected";
   networkStatus.textContent = "CONNECTED";
   connectButton.textContent = shortAddress(connection.address);
+  nativeBalance.textContent = "Loading…";
+  refreshBalance(connection);
 }
 
 connectButton.addEventListener("click", async () => {
@@ -38,6 +47,7 @@ connectButton.addEventListener("click", async () => {
         if (!accounts?.length) {
           activeConnection = undefined;
           walletAddress.textContent = "—";
+          nativeBalance.textContent = "—";
           walletProvider.textContent = "No wallet connected";
           networkStatus.textContent = "NOT CONNECTED";
           connectButton.textContent = "Connect wallet ↗";
@@ -51,6 +61,7 @@ connectButton.addEventListener("click", async () => {
         activeConnection = undefined;
         networkStatus.textContent = "NOT CONNECTED";
         walletAddress.textContent = "—";
+        nativeBalance.textContent = "—";
         walletProvider.textContent = "No wallet connected";
         connectButton.textContent = "Connect wallet ↗";
       }

@@ -1,0 +1,9 @@
+{
+  "name": "noir-terminal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Private Elysium trading and market intelligence terminal",
+  "scripts": { "dev": "node server.mjs", "start": "node server.mjs", "test": "node --test" },
+  "engines": { "node": ">=20" }
+}

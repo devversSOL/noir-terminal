@@ -1,23 +1,19 @@
 export const ELYSIUM_CHAIN_ID = 99901;
 export const ELYSIUM_CHAIN_ID_HEX = "0x1863d";
 
-const primaryRpc = "https://rpc.elysiumchain.tech";
+const primaryRpc = "https://rpc.elysium.kinetiq.xyz";
 
 export const ELYSIUM_CHAIN = Object.freeze({
   id: ELYSIUM_CHAIN_ID,
   chainIdHex: ELYSIUM_CHAIN_ID_HEX,
   name: "Elysium",
   nativeCurrency: { name: "HYPE", symbol: "HYPE", decimals: 18 },
-  // Only the primary candidate is offered to wallets until each endpoint is
-  // independently checked with eth_chainId. Do not blindly trust RPC hostnames.
+  // Kinetiq Elysium mainnet (99901), not the unrelated Vulcan Elysium (1338/1339).
+  // Keep a single RPC here until additional endpoints are independently verified.
   rpcUrls: [primaryRpc],
-  rpcCandidates: [
-    primaryRpc,
-    "https://rpc.elysiumchain.us",
-    "https://elysium.drpc.org",
-    "https://1339.rpc.thirdweb.com"
-  ],
-  blockExplorers: { default: { name: "Elysium Explorer", url: "https://explorer.elysiumchain.tech" } }
+  blockExplorers: {
+    default: { name: "Elysium Explorer", url: "https://elysium.kinetiq.xyz/explorer" }
+  }
 });
 
 export function normalizeChainId(value) {

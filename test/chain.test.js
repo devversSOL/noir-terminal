@@ -23,3 +23,10 @@ test("wallet network parameters contain RPC and explorer candidates", () => {
   assert.ok(params.rpcUrls.length>0);
   assert.equal(params.blockExplorerUrls[0],"https://explorer.elysiumchain.tech");
 });
+
+import { formatHypeBalance } from "../src/wallet.js";
+
+test("formats HYPE balance from wei without floating point conversion", () => {
+  assert.equal(formatHypeBalance(1_500_000_000_000_000_000n), "1.50000");
+  assert.equal(formatHypeBalance(0n), "0.00000");
+});

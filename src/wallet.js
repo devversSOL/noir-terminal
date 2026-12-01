@@ -69,3 +69,25 @@ export function watchWallet(provider, handlers = {}) {
     provider.removeListener?.("disconnect", onDisconnect);
   };
 }
+
+export async function getNativeBalance(provider, address) {
+  if (!provider?.request || !/^0x[a-f0-9]{40}$/i.test(address || "")) {
+    throw new Error("A valid EVM address and wallet provider are required.");
+  }
+  const hexBalance = await provider.request({
+    method: "eth_getBalance",
+    params: [address, "latest"]
+  });
+  if (typeof hexBalance !== "string" || !/^0x[0-9a-f]+$/i.test(hexBalance)) {
+    throw new Error("Wallet returned an invalid native balance.");
+  }
+  return BigInt(hexBalance);
+}
+
+export function formatHypeBalance(wei, fractionDigits = 5) {
+  const value = typeof wei === "bigint" ? wei : BigInt(wei);
+  const scale = 10n ** 18n;
+  const whole = value / scale;
+  const fraction = (value % scale).toString().padStart(18, "0").slice(0, fractionDigits);
+  return fractionDigits > 0 ? whole.toString() + "." + fraction : whole.toString();
+}

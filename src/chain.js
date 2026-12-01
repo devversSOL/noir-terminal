@@ -19,7 +19,7 @@ export function normalizeChainId(value) {
   if (typeof value === "number" && Number.isSafeInteger(value)) return value;
   if (typeof value !== "string") return NaN;
   if (/^0x[0-9a-f]+$/i.test(value)) return Number.parseInt(value, 16);
-  if (/^\\d+$/.test(value)) return Number.parseInt(value, 10);
+  if (/^\d+$/.test(value)) return Number.parseInt(value, 10);
   return NaN;
 }
 
